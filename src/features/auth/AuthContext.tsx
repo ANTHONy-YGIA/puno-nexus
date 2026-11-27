@@ -18,6 +18,7 @@ interface AuthCtx {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string, displayName: string) => Promise<'session' | 'confirm'>;
   signOut: () => Promise<void>;
+  resendConfirmation: (email: string) => Promise<void>;
   reloadProfile: () => Promise<void>;
 }
 
@@ -65,7 +66,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn: async (email, password) => {
         if (!supabase) throw new Error('Autenticación no disponible en modo respaldo');
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw new Error(error.message === 'Invalid login credentials' ? 'Correo o contraseña incorrectos' : error.message);
+        if (error) {
+          if (error.message === 'Invalid login credentials') throw new Error('Correo o contraseña incorrectos.');
+          if (/not confirmed/i.test(error.message)) throw new Error('EMAIL_NOT_CONFIRMED');
+          throw new Error(error.message);
+        }
+      },
+      resendConfirmation: async (email) => {
+        if (!supabase) throw new Error('Autenticación no disponible en modo respaldo');
+        const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin } });
+        if (error) throw new Error(error.message);
       },
       signUp: async (email, password, displayName) => {
         if (!supabase) throw new Error('Autenticación no disponible en modo respaldo');

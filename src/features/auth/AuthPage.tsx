@@ -3,8 +3,16 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './AuthContext';
 import { Notice } from '../../components/ui';
 
+/** Si el enlace de confirmación vuelve con un error al inicio, lo lleva a /acceso para explicarlo. */
+export function AuthLinkRedirect() {
+  const loc = useLocation();
+  if (loc.pathname !== '/acceso' && /error_code=/.test(loc.hash)) return <Navigate to={`/acceso${loc.hash}`} replace />;
+  return null;
+}
+
 export function AuthPage() {
-  const { session, signIn, signUp, available } = useAuth();
+  const { session, signIn, signUp, available, resendConfirmation } = useAuth();
+  const [canResend, setCanResend] = useState(false);
   const nav = useNavigate();
   const loc = useLocation();
   const from = (loc.state as { from?: string } | null)?.from ?? '/reportes';
@@ -15,6 +23,15 @@ export function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Errores devueltos por el enlace de confirmación (p. ej. otp_expired si el enlace ya se usó)
+  const [linkError] = useState<string | null>(() => {
+    const p = new URLSearchParams(window.location.hash.slice(1) || window.location.search);
+    const code = p.get('error_code');
+    if (!code) return null;
+    return code === 'otp_expired'
+      ? 'El enlace de confirmación ya se usó o caducó. Si tu cuenta ya se confirmó, inicia sesión; si no, solicita un nuevo enlace.'
+      : `No se pudo completar la confirmación (${code}).`;
+  });
 
   if (session) return <Navigate to={from} replace />;
 
@@ -32,11 +49,17 @@ export function AuthPage() {
         nav(from, { replace: true });
       } else {
         const r = await signUp(email.trim(), password, name.trim());
-        if (r === 'confirm') setInfo('Cuenta creada. Revisa tu correo y confirma la dirección para poder iniciar sesión.');
-        else nav(from, { replace: true });
+        if (r === 'confirm') {
+          setInfo('Cuenta creada. Revisa tu correo y abre el enlace de confirmación una sola vez; después inicia sesión aquí.');
+          setCanResend(true);
+        } else nav(from, { replace: true });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo completar la operación.');
+      const m = err instanceof Error ? err.message : 'No se pudo completar la operación.';
+      if (m === 'EMAIL_NOT_CONFIRMED') {
+        setError('Tu correo aún no está confirmado. Abre el enlace que te enviamos o solicita uno nuevo.');
+        setCanResend(true);
+      } else setError(m);
     } finally {
       setBusy(false);
     }
@@ -62,8 +85,31 @@ export function AuthPage() {
           <span className="mb-1 block text-xs font-medium text-muted">Contraseña</span>
           <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={8} required className="w-full rounded border border-line bg-white px-2.5 py-2" />
         </label>
+        {linkError && <Notice tone="warn">{linkError}</Notice>}
         {error && <Notice tone="bad">{error}</Notice>}
         {info && <Notice tone="good">{info}</Notice>}
+        {canResend && (
+          <button
+            type="button"
+            disabled={busy}
+            className="text-sm text-totora-d underline underline-offset-2"
+            onClick={async () => {
+              if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Escribe tu correo para reenviar la confirmación.');
+              setBusy(true);
+              try {
+                await resendConfirmation(email.trim());
+                setError(null);
+                setInfo('Te enviamos un nuevo enlace de confirmación.');
+              } catch (e) {
+                setError(e instanceof Error ? e.message : 'No se pudo reenviar el correo.');
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            Reenviar correo de confirmación
+          </button>
+        )}
         <button disabled={busy || !available} className="w-full rounded bg-ink px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
           {busy ? 'Procesando…' : mode === 'login' ? 'Iniciar sesión' : 'Crear cuenta'}
         </button>

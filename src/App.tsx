@@ -4,7 +4,7 @@ import { LogIn, RefreshCw, UserRound } from 'lucide-react';
 import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { NetworkProvider, useNetwork } from './hooks/useNetwork';
 import { MobilityPage } from './features/mobility/MobilityPage';
-import { AuthPage } from './features/auth/AuthPage';
+import { AuthLinkRedirect, AuthPage } from './features/auth/AuthPage';
 
 const ResiliencePage = lazy(() => import('./features/resilience/ResiliencePage').then((m) => ({ default: m.ResiliencePage })));
 const AnalyticsPage = lazy(() => import('./features/analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
@@ -86,6 +86,7 @@ function Shell() {
   return (
     <div className="flex h-full flex-col">
       <Header />
+      <AuthLinkRedirect />
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <Suspense fallback={<div className="p-6 text-sm text-muted">Cargando módulo…</div>}>
           <Routes>
