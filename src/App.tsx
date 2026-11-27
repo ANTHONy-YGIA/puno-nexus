@@ -42,7 +42,7 @@ function Header() {
           </svg>
           <span className="font-display text-lg font-bold tracking-tight">Puno Nexus</span>
         </NavLink>
-        <nav aria-label="Módulos" className="-mx-1 flex flex-1 gap-0.5 overflow-x-auto">
+        <nav aria-label="Módulos" className="-mx-1 flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none]">
           <NavLink to="/" end className={navCls}>Movilidad</NavLink>
           <NavLink to="/resiliencia" className={navCls}>Resiliencia</NavLink>
           <NavLink to="/territorio" className={navCls}>Inteligencia territorial</NavLink>

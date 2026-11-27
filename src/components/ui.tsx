@@ -7,8 +7,8 @@ export function NodePicker({ label, value, onChange, net }: { label: string; val
   const id = useId();
   const sorted = [...net.nodes].sort((a, b) => a.name.localeCompare(b.name, 'es'));
   return (
-    <label htmlFor={id} className="block">
-      <span className="mb-1 block text-xs font-medium text-muted">{label}</span>
+    <div>
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-muted">{label}</label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className="w-full rounded border border-line bg-white px-2.5 py-2 text-sm">
         {sorted.map((n) => (
           <option key={n.id} value={n.id}>
@@ -16,7 +16,7 @@ export function NodePicker({ label, value, onChange, net }: { label: string; val
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }
 
