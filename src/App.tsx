@@ -42,7 +42,7 @@ function Header() {
           </svg>
           <span className="font-display text-lg font-bold tracking-tight">Puno Nexus</span>
         </NavLink>
-        <nav aria-label="Módulos" className="-mx-1 flex flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none]">
+        <nav aria-label="Módulos" className="order-last -mx-1 flex w-full gap-0.5 overflow-x-auto [scrollbar-width:none] md:order-none md:w-auto md:flex-1">
           <NavLink to="/" end className={navCls}>Movilidad</NavLink>
           <NavLink to="/resiliencia" className={navCls}>Resiliencia</NavLink>
           <NavLink to="/territorio" className={navCls}>Inteligencia territorial</NavLink>
@@ -50,7 +50,7 @@ function Header() {
           {session && <NavLink to="/reportes" className={navCls}>Mis reportes</NavLink>}
           {isAdmin && <NavLink to="/admin" className={navCls}>Administración</NavLink>}
         </nav>
-        <div className="flex items-center gap-3 text-xs">
+        <div className="ml-auto flex items-center gap-3 text-xs md:ml-0">
           <button onClick={() => void refresh()} className="hidden items-center gap-1 text-white/70 hover:text-white sm:flex" title="Actualizar incidentes">
             <RefreshCw className="h-3.5 w-3.5" />
             {source === 'local'
@@ -101,7 +101,7 @@ function Shell() {
           </Routes>
         </Suspense>
       </main>
-      <footer className="border-t border-line bg-stone px-4 py-1.5 text-[11px] text-muted">
+      <footer className="border-t border-line bg-stone px-4 py-1 text-[10px] leading-tight text-muted sm:text-[11px]">
         Modelo regional de movilidad. Los tiempos, tarifas y conexiones pueden ser estimados. Los incidentes dependen de la información reportada y validada en la plataforma.
       </footer>
     </div>

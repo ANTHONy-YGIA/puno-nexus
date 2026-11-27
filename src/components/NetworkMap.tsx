@@ -36,6 +36,15 @@ const ROUTE_STYLE = {
 function FitBounds({ bounds }: { bounds: LatLngBoundsExpression | null | undefined }) {
   const map = useMap();
   useEffect(() => {
+    // el contenedor cambia de tamaño tras el primer render (layout flex / móvil)
+    const t = window.setTimeout(() => {
+      map.invalidateSize();
+      if (!bounds) map.fitBounds(BOUNDS, { padding: [10, 10] });
+    }, 50);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map]);
+  useEffect(() => {
     if (bounds) map.flyToBounds(bounds, { padding: [40, 40], maxZoom: 11, duration: 0.6 });
   }, [bounds, map]);
   return null;
@@ -159,7 +168,7 @@ export function NetworkMap({ net, routes = [], nodeMarks = {}, emphasizeEdges, s
               pathOptions={{ color: '#0e2233', weight: mark ? 2.5 : 1.5, fillColor: fill, fillOpacity: 1 }}
               eventHandlers={onNodeClick ? { click: () => onNodeClick(n.id) } : undefined}
             >
-              <Tooltip direction="right" offset={[8, 0]} permanent={n.type === 'city' || !!mark} className="node-label">
+              <Tooltip direction="right" offset={[8, 0]} permanent={n.type === 'city' || (!!mark && mark !== 'articulation' && mark !== 'unreachable')} className="node-label">
                 {n.name}
                 {mark === 'lost' ? ' · sin conexión' : mark === 'articulation' ? ' · articulación' : ''}
               </Tooltip>
@@ -178,7 +187,7 @@ export function NetworkMap({ net, routes = [], nodeMarks = {}, emphasizeEdges, s
 }
 
 function MapLegend() {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 1024);
   return (
     <div className="absolute bottom-6 left-2 z-[500] max-w-[15rem] rounded border border-line bg-white/95 text-xs">
       <button className="flex w-full items-center justify-between px-2.5 py-1.5 font-semibold text-ink" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
