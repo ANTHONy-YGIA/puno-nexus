@@ -122,6 +122,14 @@ Acciones de Claude Code: rol `admin` y nombre «Admin Demo» asignados **solo** 
 (Supabase MCP); verificación RLS y del flujo con las identidades reales; botón mostrar/ocultar contraseña; traducción de errores
 de Auth (`authErrors.ts`); guardas anti-duplicado; recuperación de contraseña (`/restablecer`); verificación en producción.
 
+### Prompt 6 — ~16:04 (participante, posterior a la entrega)
+
+Solicitud de sustituir el grafo esquemático por una red vial real de OpenStreetMap en una rama independiente `feature/real-road-network`, sin modificar `main` ni el despliegue del concurso. Claude Code evaluó OSRM, OSMnx y Overpass (eligió Overpass + preprocesado propio para conservar el control de bloqueos), creó la rama, pero los servidores públicos de Overpass respondieron `502 Gateway Timeout` (capacidad agotada). **No se integró ningún cambio**: la rama no contiene commits.
+
+### Prompt 7 — ~16:10 (participante)
+
+Orden urgente de detener Overpass, conservar intacta la versión publicada, no integrar la rama, verificar GitHub y AI_USAGE.md y no realizar cambios después de las 16:13. Claude Code detuvo la descarga, volvió a `main` (idéntica a `origin/main`) y registró estas dos interacciones.
+
 ### Prompts de ideación (ChatGPT)
 
 _Sección reservada para que el participante incorpore los prompts reales de ideación y planificación._
