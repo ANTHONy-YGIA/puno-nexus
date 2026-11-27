@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useNetwork } from '../../hooks/useNetwork';
 import { useAuth } from '../auth/AuthContext';
@@ -13,18 +13,22 @@ function ReportForm({ edgeId, setEdgeId }: { edgeId: string; setEdgeId: (id: str
   const [severity, setSeverity] = useState('medium');
   const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
+  const sending = useRef(false);
   const [msg, setMsg] = useState<{ tone: 'good' | 'bad'; text: string } | null>(null);
   const edges = useMemo(() => [...operational.edges].sort((a, b) => edgeLabel(a.id).localeCompare(edgeLabel(b.id), 'es')), [operational, edgeLabel]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (sending.current) return;
     setMsg(null);
     const d = description.trim();
     if (!operational.edgeById.has(edgeId)) return setMsg({ tone: 'bad', text: 'Selecciona una conexión existente.' });
     if (d.length < 10 || d.length > 500) return setMsg({ tone: 'bad', text: 'La descripción debe tener entre 10 y 500 caracteres.' });
     if (!window.confirm(`¿Enviar reporte sobre «${edgeLabel(edgeId)}»?`)) return;
+    sending.current = true;
     setBusy(true);
     const { error } = await supabase!.from('incident_reports').insert({ edge_id: edgeId, incident_type: type, severity, description: d });
+    sending.current = false;
     setBusy(false);
     if (error) return setMsg({ tone: 'bad', text: `No se pudo registrar el reporte: ${error.message}` });
     setDescription('');

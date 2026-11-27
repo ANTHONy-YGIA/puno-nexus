@@ -4,7 +4,7 @@ import { LogIn, RefreshCw, UserRound } from 'lucide-react';
 import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { NetworkProvider, useNetwork } from './hooks/useNetwork';
 import { MobilityPage } from './features/mobility/MobilityPage';
-import { AuthLinkRedirect, AuthPage } from './features/auth/AuthPage';
+import { AuthLinkRedirect, AuthPage, ResetPasswordPage } from './features/auth/AuthPage';
 
 const ResiliencePage = lazy(() => import('./features/resilience/ResiliencePage').then((m) => ({ default: m.ResiliencePage })));
 const AnalyticsPage = lazy(() => import('./features/analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
@@ -95,6 +95,7 @@ function Shell() {
             <Route path="/territorio" element={<AnalyticsPage />} />
             <Route path="/incidentes" element={<IncidentsPage />} />
             <Route path="/acceso" element={<AuthPage />} />
+            <Route path="/restablecer" element={<ResetPasswordPage />} />
             <Route path="/reportes" element={<RequireAuth><MyReportsPage /></RequireAuth>} />
             <Route path="/perfil" element={<RequireAuth><ProfilePage /></RequireAuth>} />
             <Route path="/admin" element={<RequireAuth admin><AdminPage /></RequireAuth>} />

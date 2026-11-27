@@ -14,6 +14,7 @@ export function ProfilePage() {
 
   const save = async (e: FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     const n = name.trim();
     if (n.length < 2 || n.length > 60) return setMsg({ tone: 'bad', text: 'El nombre visible debe tener entre 2 y 60 caracteres.' });
     setBusy(true);

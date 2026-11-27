@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
+import { translateAuthError } from './authErrors';
 
 export interface Profile {
   id: string;
@@ -19,6 +20,8 @@ interface AuthCtx {
   signUp: (email: string, password: string, displayName: string) => Promise<'session' | 'confirm'>;
   signOut: () => Promise<void>;
   resendConfirmation: (email: string) => Promise<void>;
+  requestPasswordReset: (email: string) => Promise<void>;
+  updatePassword: (password: string) => Promise<void>;
   reloadProfile: () => Promise<void>;
 }
 
@@ -66,16 +69,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn: async (email, password) => {
         if (!supabase) throw new Error('Autenticación no disponible en modo respaldo');
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) {
-          if (error.message === 'Invalid login credentials') throw new Error('Correo o contraseña incorrectos.');
-          if (/not confirmed/i.test(error.message)) throw new Error('EMAIL_NOT_CONFIRMED');
-          throw new Error(error.message);
-        }
+        if (error) throw new Error(translateAuthError(error.message, error.status));
       },
       resendConfirmation: async (email) => {
         if (!supabase) throw new Error('Autenticación no disponible en modo respaldo');
         const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin } });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(translateAuthError(error.message, error.status));
+      },
+      requestPasswordReset: async (email) => {
+        if (!supabase) throw new Error('Autenticación no disponible en modo respaldo');
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/restablecer` });
+        if (error) throw new Error(translateAuthError(error.message, error.status));
+      },
+      updatePassword: async (password) => {
+        if (!supabase) throw new Error('Autenticación no disponible en modo respaldo');
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw new Error(translateAuthError(error.message, error.status));
       },
       signUp: async (email, password, displayName) => {
         if (!supabase) throw new Error('Autenticación no disponible en modo respaldo');
@@ -84,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           password,
           options: { data: { display_name: displayName }, emailRedirectTo: window.location.origin },
         });
-        if (error) throw new Error(error.message);
+        if (error) throw new Error(translateAuthError(error.message, error.status));
         return data.session ? 'session' : 'confirm';
       },
       signOut: async () => {

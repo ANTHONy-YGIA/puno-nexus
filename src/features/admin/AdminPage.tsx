@@ -15,6 +15,7 @@ function ModerationPanel({ r, onDone }: { r: ReportRow; onDone: (msg: string) =>
   const [err, setErr] = useState<string | null>(null);
 
   const run = async (action: 'validate' | 'reject' | 'resolve') => {
+    if (busy) return;
     const label = action === 'validate' ? `validar con impacto «${IMPACT[impact]}»` : action === 'reject' ? 'rechazar' : 'marcar como resuelto';
     if (!window.confirm(`¿Confirmas ${label} este reporte?`)) return;
     setBusy(true);
