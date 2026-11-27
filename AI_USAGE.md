@@ -60,6 +60,38 @@ Comienza ahora.
 Claude Code preguntó cómo proceder porque el clasificador de permisos bloqueó la creación del repositorio público.
 Respuesta seleccionada por el participante: **«Reintenta tú»** (autoriza a Claude a crear el repositorio público `puno-nexus` y hacer push).
 
+### Interacción 4 — ~14:53 (respuesta del participante sobre las cuentas de demostración)
+
+```
+Intenté registrar una cuenta desde https://puno-nexus.vercel.app/acceso.
+
+Recibí correctamente el correo de confirmación de Supabase, pero al pulsar el enlace me redirige a localhost:3000 y aparece el error:
+
+error=access_denied
+error_code=otp_expired
+error_description=Email link is invalid or has expired
+
+Corrige la configuración de Supabase Auth:
+
+- Site URL: https://puno-nexus.vercel.app
+- Configura las Redirect URLs de producción correspondientes.
+- Verifica emailRedirectTo durante el registro.
+- Comprueba si la cuenta ya fue confirmada.
+- Permite reenviar el correo de confirmación si es necesario.
+- Verifica el flujo completo de registro, confirmación e inicio de sesión en producción.
+
+Utiliza Supabase MCP si dispone de los permisos necesarios. Si necesitas que modifique alguna configuración manualmente, indícame exactamente dónde.
+
+No desactives la seguridad ni la confirmación de correo como solución rápida.
+
+Continúa con las demás tareas mientras resolvemos este problema.
+```
+
+Diagnóstico de Claude Code: la cuenta sí quedó confirmada (`email_confirmed_at` registrado); `otp_expired` correspondía a un
+segundo uso del enlace y la redirección a `localhost:3000` a la *Site URL* por defecto. Supabase MCP no permite modificar la
+configuración de Auth, por lo que se dieron al participante los pasos exactos del panel. En la app se añadió reenvío del correo de
+confirmación y un mensaje claro cuando el enlace llega con error.
+
 ### Prompts de ideación (ChatGPT)
 
 _Sección reservada para que el participante incorpore los prompts reales de ideación y planificación._
@@ -79,6 +111,7 @@ _Sección reservada para que el participante incorpore los prompts reales de ide
 
 | Problema | Corrección |
 |---|---|
+| Enlace de confirmación de correo redirigía a `localhost:3000` y un segundo clic mostraba `otp_expired`. | Diagnóstico en BD (cuenta confirmada), pasos de configuración de *Site URL/Redirect URLs* para el participante, reenvío de confirmación y mensaje de error explicativo en `/acceso`. |
 | El clasificador de permisos bloqueó `gh repo create` (repo público). | Se consultó al participante, que autorizó explícitamente; repo creado a las ~14:42. |
 | Playwright: `getByLabel('Origen')` resolvía 2 elementos porque el `<label>` envolvía el `<select>` y el botón de intercambio contenía «origen». | Se separó `<label htmlFor>` del `<select>` (mejor accesibilidad); 4/4 flujos pasan. |
 | Móvil: el mapa no se encuadraba (el contenedor cambia de tamaño tras montar), la leyenda tapaba el mapa y había demasiadas etiquetas. | `invalidateSize()` + `fitBounds` tras montar, leyenda plegada < 1024 px, etiquetas permanentes solo para ciudades y nodos relevantes, navegación en fila propia. |
@@ -92,6 +125,7 @@ _Sección reservada para que el participante incorpore los prompts reales de ide
 - HTTP real con la clave publishable (anon): lectura de 32 conexiones OK; `incident_reports`, `profiles`, `INSERT` y `rpc/validate_incident` → `42501 permission denied`; `rpc/get_active_incidents` → `[]`.
 - Playwright (`npm run test:e2e`): **4/4** flujos públicos pasan (movilidad multimodal, resiliencia con bloqueo/aislamiento/reinicio, separación simulación–red pública y rutas protegidas, inteligencia territorial en 375 px sin desbordamiento horizontal ni errores de página).
 - Despliegue: `https://puno-nexus.vercel.app` responde 200; verificado visualmente en escritorio y móvil.
+- Lighthouse 13 (CLI, producción, perfil móvil por defecto, 14:51): Rendimiento **78**, Accesibilidad **100**, Buenas prácticas **96**, SEO **92**.
 
 ## Limitaciones conocidas
 
