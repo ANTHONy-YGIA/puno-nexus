@@ -7,16 +7,29 @@ Registro del uso de inteligencia artificial durante el concurso de Vibe Coding
 
 | IA | Uso |
 |---|---|
-| Claude Code (Desktop, modelo Claude Opus 5.5) | Implementación completa: arquitectura, motor de grafos, esquema SQL, RLS, UI, pruebas, despliegue y documentación. |
-| ChatGPT (usado por el participante, fuera de Claude Code) | Ideación y redacción del prompt maestro. *Claude Code no tiene acceso a esas conversaciones; ver sección "Prompts de ideación".* |
+| Claude Code (app de escritorio, modelo Claude Opus 5.5) | Implementación completa dentro del horario: motor de grafos, dataset, esquema SQL, RLS, RPC, interfaz, pruebas, despliegue y documentación. |
+| ChatGPT (usado por el participante, fuera de Claude Code) | Ideación y redacción del prompt maestro. *Claude Code no tiene acceso a esas conversaciones; ver «Prompts de ideación».* |
 
 ## Skills utilizadas (Claude Code)
 
-_Se actualiza durante el desarrollo._
+| Skill | Propósito real |
+|---|---|
+| `frontend-design:frontend-design` | Definir la dirección visual antes de programar: paleta «tinta del Altiplano / totora / lago / ámbar / rojo», tipografías Space Grotesk + Inter y el código de trazos por modalidad (sólido vial, guion lacustre, punteado peatonal) reutilizado en mapa, leyenda, desglose y la cinta «tejida» de la cabecera. |
+| `superpowers:using-superpowers` | Cargada automáticamente al inicio de la sesión (marco de uso de skills). |
 
 ## MCP y herramientas utilizadas
 
-_Se actualiza durante el desarrollo._
+| Herramienta | Propósito real |
+|---|---|
+| Supabase MCP | `list_projects`/`list_tables` para inspeccionar el proyecto autorizado (se respetó la tabla ajena `test_tasks`), `get_publishable_keys`, `apply_migration` (3 migraciones), `execute_sql` (prueba RLS revertida y consultas de verificación), `get_advisors` (seguridad). |
+| Navegador integrado de Claude (Claude Browser) | Revisión visual de producción y de la vista móvil 375×812; detectó problemas de encuadre del mapa y exceso de etiquetas en móvil que se corrigieron. |
+| GitHub CLI (`gh`) | Creación del repositorio público `puno-nexus` y push. |
+| Vercel CLI | Despliegues de producción (`vercel deploy --prod`). |
+| Playwright (`@playwright/test`) | 4 flujos E2E públicos. |
+| Vitest | 24 pruebas unitarias del motor y escenarios. |
+| Git | Commits incrementales dentro del horario. |
+
+No se usaron: Context7 (requería autorización OAuth y no fue necesario), Netlify (Vercel funcionó), subagentes.
 
 ## Historial cronológico de prompts
 
@@ -42,22 +55,46 @@ Implementa, prueba, documenta, despliega y verifica el producto. Mantén actuali
 Comienza ahora.
 ```
 
+### Interacción 3 — ~14:41 (respuesta del participante a una pregunta de Claude Code)
+
+Claude Code preguntó cómo proceder porque el clasificador de permisos bloqueó la creación del repositorio público.
+Respuesta seleccionada por el participante: **«Reintenta tú»** (autoriza a Claude a crear el repositorio público `puno-nexus` y hacer push).
+
 ### Prompts de ideación (ChatGPT)
 
 _Sección reservada para que el participante incorpore los prompts reales de ideación y planificación._
 
 ## Decisiones técnicas
 
-_Se actualiza durante el desarrollo._
+- **Motor propio en TypeScript puro** (`src/engine`), independiente de UI y BD, para poder probarlo y sustentarlo.
+- **Dijkstra con estado (nodo, modalidad)**: además del criterio principal minimiza cambios de modalidad ante empates.
+- **Red operativa reconstruida desde la base** en cada cambio de incidentes → sin modificaciones acumulativas.
+- **Seguridad en PostgreSQL**: RLS + privilegios de columna (`GRANT UPDATE (display_name)`, `GRANT INSERT (edge_id, …)`) + RPC `SECURITY DEFINER` con `search_path = ''` que verifican `is_admin()` y la transición (`WHERE status = 'pending'`).
+- **Realtime sobre `network_events`** (sin datos personales) en vez de sobre `incident_reports`; respaldo con foco, polling 60 s y botón manual.
+- **Dataset común** (`src/data/network.ts`) que genera la migración seed → mismos IDs en local y en Supabase.
+- **Nodo «Paucarcolla (desvío a Capachica)»** para modelar la bifurcación real hacia la península; permite rutas alternativas lacustres honestas sin inventar carreteras.
+- Vercel como proveedor (funcionó al primer intento; Netlify no fue necesario).
 
 ## Problemas detectados y correcciones
 
-_Se actualiza durante el desarrollo._
+| Problema | Corrección |
+|---|---|
+| El clasificador de permisos bloqueó `gh repo create` (repo público). | Se consultó al participante, que autorizó explícitamente; repo creado a las ~14:42. |
+| Playwright: `getByLabel('Origen')` resolvía 2 elementos porque el `<label>` envolvía el `<select>` y el botón de intercambio contenía «origen». | Se separó `<label htmlFor>` del `<select>` (mejor accesibilidad); 4/4 flujos pasan. |
+| Móvil: el mapa no se encuadraba (el contenedor cambia de tamaño tras montar), la leyenda tapaba el mapa y había demasiadas etiquetas. | `invalidateSize()` + `fitBounds` tras montar, leyenda plegada < 1024 px, etiquetas permanentes solo para ciudades y nodos relevantes, navegación en fila propia. |
+| Advisor de Supabase: `is_admin()` ejecutable por `anon`. | Migración `harden_is_admin` revoca `EXECUTE` a `anon`. Los avisos restantes (RPC `SECURITY DEFINER` ejecutables por `authenticated` y `get_active_incidents` por `anon`) son intencionales: son la proyección pública y las operaciones de moderación que validan el rol internamente. |
 
-## Validaciones ejecutadas
+## Validaciones ejecutadas (resultados reales)
 
-_Se actualiza durante el desarrollo._
+- `npm test` (Vitest): **24/24** pruebas pasan (19 del motor + 5 de dataset/escenarios A–D).
+- `tsc` estricto y `vite build`: sin errores.
+- `supabase/tests/rls_security_test.sql` vía Supabase MCP: **19/19** comprobaciones superadas con roles `anon`/`authenticated` y claims JWT; la transacción se revierte (no deja usuarios ni reportes).
+- HTTP real con la clave publishable (anon): lectura de 32 conexiones OK; `incident_reports`, `profiles`, `INSERT` y `rpc/validate_incident` → `42501 permission denied`; `rpc/get_active_incidents` → `[]`.
+- Playwright (`npm run test:e2e`): **4/4** flujos públicos pasan (movilidad multimodal, resiliencia con bloqueo/aislamiento/reinicio, separación simulación–red pública y rutas protegidas, inteligencia territorial en 375 px sin desbordamiento horizontal ni errores de página).
+- Despliegue: `https://puno-nexus.vercel.app` responde 200; verificado visualmente en escritorio y móvil.
 
 ## Limitaciones conocidas
 
-_Se actualiza durante el desarrollo._
+- Distancias, tiempos y tarifas estimados; geometrías esquemáticas; grafo no dirigido; sin horarios de embarcaciones.
+- Flujos E2E con sesión (reporte ciudadano y moderación) dependen de cuentas reales del participante; ver estado en el README/informe final.
+- La configuración de *Site URL / Redirect URLs* de Supabase Auth se realiza en el panel de Supabase (no disponible vía MCP).
