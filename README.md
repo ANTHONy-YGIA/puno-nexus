@@ -35,6 +35,13 @@ actualizada → rutas recalculadas en todos los clientes → admin resuelve → 
 
 La autorización se aplica en PostgreSQL (RLS + privilegios de columna + RPC `SECURITY DEFINER`), no solo en la interfaz.
 
+Autenticación: registro con confirmación por correo (reenvío disponible), inicio/cierre de sesión persistente, mostrar/ocultar
+contraseña, recuperación de contraseña (`/restablecer`), errores traducidos al español (incluido el límite de envío de correos)
+y protección contra envíos duplicados en todos los formularios.
+
+Cuentas de demostración: «Ciudadano Demo» (usuario) y «Admin Demo» (administrador, rol asignado por SQL privilegiado al UUID
+indicado por el participante). Las contraseñas no se publican.
+
 ## Tecnologías
 
 React 18 · TypeScript estricto · Vite 6 · Tailwind CSS 4 · Leaflet / React Leaflet · OpenStreetMap · Lucide ·
@@ -88,6 +95,9 @@ npm test              # 24 pruebas unitarias del motor y escenarios (Vitest)
 npm run test:e2e      # 4 flujos públicos Playwright contra producción (BASE_URL para otro destino)
 npm run typecheck && npm run build
 ```
+
+`npm run test:e2e` también incluye `enterprise-flow.spec.ts` (reporte → validación → ruta inaccesible → resolución →
+recuperación), que se activa al definir `E2E_USER_EMAIL`, `E2E_USER_PASSWORD`, `E2E_ADMIN_EMAIL`, `E2E_ADMIN_PASSWORD`.
 
 `supabase/tests/rls_security_test.sql`: 19 comprobaciones de autorización ejecutadas con los roles reales `anon` /
 `authenticated` (claims JWT) dentro de una transacción que se revierte. Resultados reales en [AI_USAGE.md](AI_USAGE.md#validaciones-ejecutadas).

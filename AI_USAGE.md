@@ -92,6 +92,36 @@ segundo uso del enlace y la redirección a `localhost:3000` a la *Site URL* por 
 configuración de Auth, por lo que se dieron al participante los pasos exactos del panel. En la app se añadió reenvío del correo de
 confirmación y un mensaje claro cuando el enlace llega con error.
 
+### Prompt 5 — ~15:17 (participante)
+
+```
+Ya configuré correctamente la Site URL y las Redirect URLs de Supabase.
+Debido al error email rate limit exceeded, creé manualmente la cuenta administrativa desde Authentication → Users, con Auto confirm user activado.
+Ya comprobé que puedo iniciar sesión correctamente con esta nueva cuenta.
+Su UUID es:
+aada46b6-c032-402e-9b54-fd3b3487ff9a
+Mi compañero también se registró e inició sesión correctamente con su cuenta ciudadana.
+Procede con lo siguiente:
+
+1. Verifica el UUID indicado y asigna el rol administrativo exclusivamente a esa cuenta.
+2. Configura su nombre visible como Admin Demo.
+3. Verifica el perfil y las políticas RLS correspondientes.
+4. Completa las pruebas del flujo ciudadano → reporte → validación administrativa → recálculo de rutas → resolución.
+5. Añade el botón para mostrar y ocultar contraseña en registro e inicio de sesión.
+6. Traduce los errores de autenticación al español, incluyendo email rate limit exceeded.
+7. Evita solicitudes duplicadas al enviar formularios.
+8. Implementa recuperación de contraseña si el tiempo lo permite.
+9. Actualiza la documentación y AI_USAGE.md.
+10. Realiza los commits correspondientes, despliega y verifica en producción.
+
+No desactives la confirmación de correo para los registros públicos ni comprometas las políticas de seguridad.
+Prioriza finalizar y verificar el producto. No realices rediseños generales ni cambios innecesarios en las funcionalidades que ya funcionan.
+```
+
+Acciones de Claude Code: rol `admin` y nombre «Admin Demo» asignados **solo** al UUID indicado mediante SQL privilegiado
+(Supabase MCP); verificación RLS y del flujo con las identidades reales; botón mostrar/ocultar contraseña; traducción de errores
+de Auth (`authErrors.ts`); guardas anti-duplicado; recuperación de contraseña (`/restablecer`); verificación en producción.
+
 ### Prompts de ideación (ChatGPT)
 
 _Sección reservada para que el participante incorpore los prompts reales de ideación y planificación._
@@ -125,10 +155,14 @@ _Sección reservada para que el participante incorpore los prompts reales de ide
 - HTTP real con la clave publishable (anon): lectura de 32 conexiones OK; `incident_reports`, `profiles`, `INSERT` y `rpc/validate_incident` → `42501 permission denied`; `rpc/get_active_incidents` → `[]`.
 - Playwright (`npm run test:e2e`): **4/4** flujos públicos pasan (movilidad multimodal, resiliencia con bloqueo/aislamiento/reinicio, separación simulación–red pública y rutas protegidas, inteligencia territorial en 375 px sin desbordamiento horizontal ni errores de página).
 - Despliegue: `https://puno-nexus.vercel.app` responde 200; verificado visualmente en escritorio y móvil.
+- **Flujo empresarial con cuentas reales** (15:18, transacción revertida, claims JWT de «Ciudadano Demo», otro ciudadano y «Admin Demo»): **8/8** — el ciudadano solo ve su perfil y no es admin; crea reporte `pending`; el pendiente no entra en la red pública; no puede validar; otro ciudadano no ve el reporte; Admin Demo es admin y modera; el validado como bloqueo es visible a visitantes; la resolución lo retira y el ciudadano ve «resolved / observación».
+- **Integración en producción** (15:21): reporte `[PRUEBA AUTOMATIZADA]` creado con la identidad de «Ciudadano Demo» y validado como bloqueo por «Admin Demo» vía RPC reales → en https://puno-nexus.vercel.app la conexión Juliaca–Paucarcolla aparece en rojo y Juliaca → Taquile muestra «Destino inaccesible». Al resolverlo, la página abierta (sin recargar) recuperó la ruta en < 3 s por Supabase Realtime. El registro queda como historial `resolved` identificado como prueba.
+- Inicio de sesión y confirmación de cuentas reales comprobados por el participante en producción.
 - Lighthouse 13 (CLI, producción, perfil móvil por defecto, 14:51): Rendimiento **78**, Accesibilidad **100**, Buenas prácticas **96**, SEO **92**.
 
 ## Limitaciones conocidas
 
 - Distancias, tiempos y tarifas estimados; geometrías esquemáticas; grafo no dirigido; sin horarios de embarcaciones.
-- Flujos E2E con sesión (reporte ciudadano y moderación) dependen de cuentas reales del participante; ver estado en el README/informe final.
-- La configuración de *Site URL / Redirect URLs* de Supabase Auth se realiza en el panel de Supabase (no disponible vía MCP).
+- `tests/e2e/enterprise-flow.spec.ts` (flujo con sesión por interfaz) requiere credenciales en variables de entorno; Claude Code no introduce contraseñas, por lo que no lo ejecutó. El flujo se verificó a nivel de base de datos con las identidades reales y en la interfaz pública de producción (ver arriba).
+- La recuperación de contraseña está implementada pero no se probó el envío del correo (límite de correos del proyecto Supabase alcanzado según el participante).
+- La configuración de *Site URL / Redirect URLs* de Supabase Auth la realizó el participante en el panel (no disponible vía MCP).

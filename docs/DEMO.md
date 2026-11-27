@@ -8,10 +8,11 @@ validados en información operativa para la planificación de la movilidad».
 
 ## Preparación (antes de entrar)
 
-1. Ventana A (normal): sesión iniciada como **ciudadano**. Ventana B (incógnito): sesión como **Admin Demo**.
-2. Cuenta administradora: registrarla en `/acceso` y promoverla desde el SQL Editor de Supabase:
-   `update public.profiles set role = 'admin' where id = (select id from auth.users where email = '<correo>');`
+1. Ventana A (normal): sesión iniciada como **Ciudadano Demo**. Ventana B (incógnito): sesión como **Admin Demo** (ya tiene rol `admin`).
+2. Para promover otra cuenta, solo desde el SQL Editor de Supabase (rol privilegiado):
+   `update public.profiles set role = 'admin' where id = '<uuid>';`
    Las contraseñas nunca se publican ni se guardan en el repositorio.
+3. En `/admin` puede aparecer un reporte resuelto marcado `[PRUEBA AUTOMATIZADA]`: es la verificación real del flujo, no actividad ciudadana.
 3. Ventana C sin sesión en `/` (visitante).
 
 ## Guion
